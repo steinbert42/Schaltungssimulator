@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schaltungssimulator</title>
+<link rel="icon" href="data:,">
+<script>document.write('<script src="js/laden.js?' + Date.now() + '"><\/script>');</script>
+</head>
+<body>
+<header class="kopf startkopf"><h1>Schaltungssimulator</h1><span class="luft"></span></header>
+<main class="start">
+  <h2>Wähle ein Thema</h2>
+  <div class="karten themen">
+    <a class="karte" href="module/reihenschaltung.html" data-intern>
+      <svg viewBox="0 0 260 110" aria-hidden="true">
+        <path class="zeichen linie" d="M30 40 V20 H80 M124 20 H150 M194 20 H230 V92 H30 V70"/>
+        <circle class="zeichen" cx="30" cy="55" r="15"/><path class="zeichen linie" d="M30 40 V70"/>
+        <rect class="zeichen" x="80" y="12" width="44" height="16"/><rect class="zeichen" x="150" y="12" width="44" height="16"/>
+      </svg>
+      <b>Reihenschaltung</b><span>Lampen und Widerstände hintereinander</span>
+    </a>
+    <a class="karte" href="module/parallelschaltung.html" data-intern>
+      <svg viewBox="0 0 260 110" aria-hidden="true">
+        <path class="zeichen linie" d="M30 40 V16 H215 V34 M215 78 V96 H30 V70 M130 16 V34 M130 78 V96"/>
+        <circle class="zeichen" cx="30" cy="55" r="15"/><path class="zeichen linie" d="M30 40 V70"/>
+        <rect class="zeichen" x="122" y="34" width="16" height="44"/><rect class="zeichen" x="207" y="34" width="16" height="44"/>
+        <circle class="knoten" cx="130" cy="16" r="4"/><circle class="knoten" cx="130" cy="96" r="4"/>
+      </svg>
+      <b>Parallelschaltung</b><span>Lampen und Widerstände nebeneinander</span>
+    </a>
+    <a class="karte" href="module/dioden.html" data-intern>
+      <svg viewBox="0 0 260 110" aria-hidden="true">
+        <path class="zeichen linie" d="M30 45 V32 H66 M110 32 H158 M186 32 H230 V98 H30 V75"/>
+        <circle class="zeichen" cx="30" cy="60" r="15"/><path class="zeichen linie" d="M30 45 V75"/>
+        <rect class="zeichen" x="66" y="24" width="44" height="16"/>
+        <path class="zeichen" d="M158 18 V46 L186 32 Z"/>
+        <path class="zeichen linie" d="M158 32 H186 M186 17 V47 M168 15 l8 -10 m-6 1.8 l6 -1.8 l-0.7 6.2 M180 15 l8 -10 m-6 1.8 l6 -1.8 l-0.7 6.2"/>
+      </svg>
+      <b>Dioden</b><span>Diode, LED und Z-Diode</span>
+    </a>
+    <a class="karte" href="module/gleichrichter.html" data-intern>
+      <svg viewBox="0 0 260 110" aria-hidden="true">
+        <path class="zeichen linie" d="M130 12 H30 V37 M130 88 H30 V63 M168 50 H230 V60 M230 92 V104 H92 V50 M130 12 L168 50 L130 88 L92 50 Z"/>
+        <circle class="zeichen" cx="30" cy="50" r="14"/><path class="zeichen linie" d="M22 50 C24.5 41.5 27.5 41.5 30 50 S35.5 58.5 38 50"/>
+        <rect class="zeichen" x="222" y="60" width="16" height="32"/>
+        <g transform="translate(149 31) rotate(45)"><path class="zeichen" d="M-9 -9 V9 L9 0 Z"/><path class="zeichen linie" d="M-9 0 H9 M9 -10 V10"/></g>
+        <g transform="translate(149 69) rotate(-45)"><path class="zeichen" d="M-9 -9 V9 L9 0 Z"/><path class="zeichen linie" d="M-9 0 H9 M9 -10 V10"/></g>
+        <g transform="translate(111 31) rotate(-45)"><path class="zeichen" d="M-9 -9 V9 L9 0 Z"/><path class="zeichen linie" d="M-9 0 H9 M9 -10 V10"/></g>
+        <g transform="translate(111 69) rotate(45)"><path class="zeichen" d="M-9 -9 V9 L9 0 Z"/><path class="zeichen linie" d="M-9 0 H9 M9 -10 V10"/></g>
+      </svg>
+      <b>Gleichrichter</b><span>Wechselspannung, Oszilloskop und Netzteil</span>
+    </a>
+    <a class="karte" href="module/transistor.html" data-intern>
+      <svg viewBox="0 0 260 110" aria-hidden="true">
+        <path class="zeichen linie" d="M30 40 V10 H200 V18 M200 46 V59 L184 68 M184 81 L200 90 V102 H30 V70 M184 74.5 H150 M106 74.5 H78 V10"/>
+        <circle class="zeichen" cx="30" cy="55" r="15"/><path class="zeichen linie" d="M30 40 V70"/>
+        <circle class="zeichen" cx="200" cy="32" r="14"/><path class="zeichen linie" d="M190.1 22.1 L209.9 41.9 M190.1 41.9 L209.9 22.1"/>
+        <rect class="zeichen" x="106" y="66.5" width="44" height="16"/>
+        <path class="zeichen linie" d="M184 60 V89"/><path class="knoten" d="M199 89.4 L188.6 88.6 L192.8 81.1 Z"/>
+        <circle class="knoten" cx="78" cy="10" r="4"/>
+      </svg>
+      <b>Bipolartransistor</b><span>NPN und PNP als Schalter</span>
+    </a>
+    <a class="karte" href="module/mosfet.html" data-intern>
+      <svg viewBox="0 0 260 110" aria-hidden="true">
+        <path class="zeichen linie" d="M30 40 V10 H200 V18 M200 46 V64 H188 M188 74.5 H200 V102 H30 V70 M188 85 H200"/>
+        <circle class="zeichen" cx="30" cy="55" r="15"/><path class="zeichen linie" d="M30 40 V70"/>
+        <circle class="zeichen" cx="200" cy="32" r="14"/><path class="zeichen linie" d="M190.1 22.1 L209.9 41.9 M190.1 41.9 L209.9 22.1"/>
+        <path class="zeichen linie" d="M188 60 V68 M188 70.5 V78.5 M188 81 V89 M181 60 V85 H142 V65 H130 V85 H118 V65 H106 V85 H94 V65 H82 V85 H70"/>
+        <path class="knoten" d="M189 74.5 L197 70.5 V78.5 Z"/>
+      </svg>
+      <b>MOSFET</b><span>Leistungsschalter, auch mit PWM</span>
+    </a>
+    <a class="karte breit" href="module/frei.html" data-intern>
+      <svg viewBox="0 0 260 110" aria-hidden="true">
+        <path class="zeichen linie rasterpunkte" d="M30 15h0M70 15h0M110 15h0M150 15h0M190 15h0M230 15h0M30 95h0M70 95h0M110 95h0M150 95h0M190 95h0M230 95h0M70 55h0M110 55h0M150 55h0M230 55h0"/>
+        <path class="zeichen linie" d="M30 40 V15 H68 M112 15 H150 M30 70 V95 H110"/>
+        <circle class="zeichen" cx="30" cy="55" r="15"/><path class="zeichen linie" d="M30 40 V70"/>
+        <rect class="zeichen" x="68" y="7" width="44" height="16"/>
+        <path class="zeichen linie strich" d="M150 15 H190 V40 M190 70 V95 H110 M179.4 44.4 L200.6 65.6 M179.4 65.6 L200.6 44.4"/>
+        <circle class="zeichen linie strich" cx="190" cy="55" r="15"/>
+      </svg>
+      <b>Freier Simulator</b><span>Eigene Schaltungen aufbauen, mit allen Bauteilen und ohne Aufträge</span>
+    </a>
+  </div>
+</main>
+<footer></footer>
+<script>SIM.ladeFusszeile();</script>
+<script>
+  SIM.fusszeile(document.querySelector('footer'), 'Schaltungssimulator');
+  SIM.setzeLogo(document.querySelector('.kopf'));
+</script>
+</body>
+</html>

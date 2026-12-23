@@ -1,0 +1,355 @@
+/* Aufbau und Aussehen des Schaltungssimulators. Die Farben hier gehören zum dunklen Design (wie die HTML-Tools).
+   Alle stehen in den Variablen am Anfang. css/schule.css ersetzt sie für das Schuldesign, das zuerst erscheint.
+   Neue Variablen, die auch in abgedockten Fenstern gelten sollen: in FARBNAMEN (js/oberflaeche/messfenster.js) eintragen. */
+:root {
+  --bg: #0e1117; --flaeche: #161b27; --flaeche2: #1e2535; --rand: #2a3344;
+  --text: #dde3ee; --leise: #9aa5b8;
+  --akzent: #f5a623; --akzent-schrift: #f5a623; --akzent-zart: rgba(245, 166, 35, 0.14); --akzent-text: #1a1204;
+  --gruen: #4ade80; --gruen-zart: rgba(74, 222, 128, 0.15); --gruen-text: #06240f;
+  --rot: #f87171; --rot-zart: rgba(248, 113, 113, 0.15); --blau: #60a5fa; --orange: #fb923c; --nicht: #ffb38a;
+  --plan: #0b0f16; --draht: #dde3ee; --messleitung: #7dd3c0; --kanal1: #facc15; --kanal2: #22d3ee; --kanal-text: #16130a;
+  --licht: #ffd24a; --aufhell: #3a2c05; --led-rot: #ff4d4d; --led-gelb: #ffd24a; --led-gruen: #4ade80; --led-blau: #5b9dff; --led-weiss: #f4f7ff;
+  --ansage: #33290f; --ansage-text: #ffd591; --hinweis: #17243a; --hinweis-text: #bcd8ff; --fehler: #3b1c22; --fehler-text: #ffc4c4;
+  --ecke: 7px; --ecke-gross: 12px; --kopfhoehe: 56px; --schrift: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { overscroll-behavior: none; } /* Wischen über den Rand hinaus lädt die Seite nicht neu und blättert nicht zurück */
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 16px/1.5 var(--schrift); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+h1, h2, h3, p { margin: 0; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select { background: var(--flaeche2); border: 1px solid var(--rand); border-radius: var(--ecke); padding: 6px 12px; cursor: pointer; }
+button { touch-action: manipulation; }
+button:hover:not(:disabled), select:hover { border-color: var(--leise); }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+a { color: var(--akzent-schrift); }
+
+/* Kopf, Start, Fuß */
+.kopf { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--flaeche); border-bottom: 1px solid var(--rand); }
+.kopf h1 { font-size: 20px; font-weight: 600; }
+.kopf .zurueck { text-decoration: none; padding: 6px 12px; border: 1px solid var(--rand); border-radius: var(--ecke); color: var(--text); background: var(--flaeche2); }
+.kopf .zurueck:hover { border-color: var(--leise); }
+.niveauknopf { color: var(--akzent-schrift); border-color: var(--akzent); background: var(--akzent-zart); }
+.niveauknopf::after { content: ' ▾'; }
+.luft { flex: 1; }
+.logoplatz { display: none; } /* nur im Schuldesign */
+.start { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 40px 20px; }
+.start h2 { font-size: 24px; font-weight: 600; margin-bottom: 20px; }
+.karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.karten.themen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.karte { display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 20px; border-radius: var(--ecke-gross); background: var(--flaeche); color: var(--text); text-decoration: none; border: 1px solid var(--rand); }
+.karte:hover { border-color: var(--akzent) !important; }
+.karte b { font-size: 20px; color: var(--akzent-schrift); font-weight: 600; }
+.karte svg { width: 100%; height: 110px; margin-bottom: 4px; }
+.karte.breit { grid-column: 1 / -1; display: grid; grid-template-columns: 250px 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 20px; }
+.karte.breit svg { grid-row: 1 / -1; margin: 0; }
+.karte.breit b { grid-row: 2; grid-column: 2; }
+.karte.breit span { grid-row: 3; grid-column: 2; }
+.karte .zeichen.linie.rasterpunkte { stroke-width: 5; opacity: 0.5; }
+.fuss { padding: 10px 20px; text-align: center; font-size: 12px; color: var(--leise); border-top: 1px solid var(--rand); background: var(--flaeche); }
+.fuss button { background: none; border: 0; padding: 0; font-size: 12px; color: inherit; text-decoration: underline; }
+
+/* Arbeitsplatz */
+/* Schaltplan, Messwerte und Auftrag passen zusammen auf einen Bildschirm, nur der Auftrag wird gescrollt.
+   Der Schaltplan bekommt die Höhe, die übrig bleibt. */
+.arbeit {
+  flex: none; display: grid; gap: 10px 12px; padding: 10px 12px; width: 100%; max-width: 1760px; min-height: 600px; margin: 0 auto;
+  height: calc(100vh - var(--kopfhoehe)); height: calc(100dvh - var(--kopfhoehe));
+  grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "schaltung auftrag" "messung auftrag";
+}
+.arbeit.mit-bild { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "schaltung bild" "schaltung auftrag" "messung auftrag"; }
+.arbeit.bild-gross { grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "schaltung auftrag" "messung auftrag"; }
+.fenster { background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--ecke-gross); padding: 10px 14px; min-width: 0; }
+.schaltung { grid-area: schaltung; display: flex; flex-direction: column; min-height: 0; }
+.auftrag { grid-area: auftrag; overflow-y: auto; }
+.messung { grid-area: messung; display: flex; align-items: center; gap: 16px; }
+.bild { grid-area: bild; }
+.bild-gross .bild { grid-area: schaltung; z-index: 2; display: flex; flex-direction: column; }
+.bild-gross .bild .inhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.bild-gross .bild svg { flex: 1 1 0; min-height: 0; }
+.messung .seite { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.messung h2 { font-size: 15px; font-weight: 600; color: var(--leise); line-height: 1.3; }
+.messung .abdocken { font-size: 13px; padding: 2px 8px; }
+.messung .inhalt { flex: 1; min-width: 0; }
+
+/* Freier Simulator: Bauteile oben über die ganze Breite, rechts Werte, Messgeräte und Oszilloskop.
+   „Groß“ teilt den Platz etwa zur Hälfte auf, Schaltplan und Oszilloskop bleiben beide zu sehen. */
+.arbeit.frei, .arbeit.frei.mit-bild, .arbeit.frei.bild-gross { max-width: none; grid-template-columns: minmax(0, 1fr) clamp(290px, 25vw, 380px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "werkzeuge werkzeuge" "schaltung seite"; }
+.arbeit.frei.bild-gross { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.frei .bauteilleiste { grid-area: werkzeuge; margin: 0; padding: 8px 10px; }
+.seitenleiste { grid-area: seite; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.seitenleiste > .fenster { flex: none; grid-area: auto; }
+.frei.bild-gross .bild { order: -1; }
+.frei.bild-gross .bild svg { flex: none; }
+.frei .werte { min-height: 0; padding: 10px 14px 12px; }
+.frei .werte h2 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.frei .wertzeile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; margin-bottom: 10px; }
+.frei .wertzeile .name { display: none; }
+.frei .wertzeile output { grid-row: 1; grid-column: 1 / -1; text-align: left; font-size: 20px; }
+.frei .werte .knopfzeile > * { flex: 1 1 auto; }
+.phase { display: flex; align-items: center; gap: 8px; }
+.phase select { flex: 1; }
+.frei .messung { display: block; }
+.frei .messung .seite { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.frei .anzeige { flex: 1 1 130px; }
+.frei .anzeige.umschaltbar { flex-basis: 180px; } /* mit den Knöpfen RMS, peak und AC passt nur eine Anzeige in die Zeile */
+.frei .anzeige .geraet { min-width: 0; }
+.frei .anzeige .zahl { font-size: 21px; }
+
+.leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; }
+.leiste h2 { font-size: 15px; font-weight: 600; color: var(--leise); }
+.leiste label { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.leiste input { width: 17px; height: 17px; accent-color: var(--akzent); }
+.leiste label:has(input:disabled) { opacity: 0.45; cursor: default; }
+.leiste button { font-size: 14px; padding: 4px 10px; }
+.bild .leiste { gap: 6px 8px; margin-bottom: 6px; }
+.leiste .verlauf { padding: 4px 9px; }
+.leiste .verlauf + .verlauf { margin-left: -6px; }
+.verlauf svg { display: block; width: 20px; height: 20px; }
+.verlauf:disabled svg { opacity: 0.3; }
+.kopf .datei-speichern:disabled { opacity: 0.45; }
+.zeitlupe { display: inline-flex; align-items: center; gap: 6px; border-color: var(--akzent); }
+.zeitlupe svg { width: 11px; height: 11px; }
+.zeitlupe[aria-pressed=true] { background: var(--akzent-zart); color: var(--akzent-schrift); }
+.bauteilleiste { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+/* Bauteile lassen sich aus der Leiste in den Plan ziehen, dabei darf das Tablet nicht rollen oder Text markieren */
+.bauteilleiste button { display: flex; flex-direction: column; align-items: center; padding: 4px 9px; font-size: 13px; line-height: 1.3; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bauteilleiste button[aria-pressed=true] { border-color: var(--akzent); background: var(--akzent-zart); color: var(--akzent-schrift); }
+/* Viele Bauteile: schmale Knöpfe mit zweizeiligen Namen, sonst braucht die Leiste zu viel Höhe. Alle 19 aus dem freien
+   Simulator passen damit auf einem Schirm mit 1366 Pixeln Breite in eine Zeile. */
+.bauteilleiste.eng { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 4px; }
+.bauteilleiste.eng button { max-width: 100px; padding: 4px 1px; font-size: 12px; line-height: 1.2; text-align: center; hyphens: manual; -webkit-hyphens: manual; }
+.mini { width: 46px; height: 30px; }
+
+/* Schaltplan */
+.planfeld { position: relative; flex: 1 1 0; min-height: 200px; }
+.plan { display: block; width: 100%; height: 100%; background: var(--plan); border: 1px solid var(--rand); border-radius: var(--ecke); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.plan.malen, .beweglich { touch-action: none; }
+.zeichen { stroke: var(--draht); stroke-width: 2; fill: var(--plan); stroke-linecap: round; stroke-linejoin: round; }
+.zeichen.linie { fill: none; }
+.zeichen.strich { stroke-width: 1.4; stroke-dasharray: 3 3; }
+.zeichen.duenn { stroke-width: 1.5; }
+.zeichen.dick { stroke-width: 3; }
+.zeichen.voll { fill: var(--draht); stroke-width: 1; }
+.zeichen.fehlt { stroke-dasharray: 4 4; stroke: var(--leise); }
+.zeichen.aufhell { stroke: var(--aufhell); }
+.licht { fill: var(--licht); }
+.schein, .licht, .ledlicht { pointer-events: none; }
+/* Rand in der Hintergrundfarbe: So bleiben Beschriftungen auch über Leitungen und im Lichtschein lesbar.
+   --lupe: Auf kleinen Schirmen wächst die Schrift, siehe messeLupe() in schaltplan.js */
+.plan text { fill: var(--draht); font: 14px var(--schrift); font-size: calc(14px * var(--lupe, 1)); pointer-events: none; paint-order: stroke; stroke: var(--plan); stroke-width: 4px; stroke-linejoin: round; }
+.plan .buchstabe, .mini .buchstabe { font: 600 17px var(--schrift); fill: var(--draht); }
+.plan .pol { font-size: 17px; font-weight: 600; }
+.plan .pol.klein, .mini .pol.klein { font: 600 14px var(--schrift); fill: var(--draht); }
+.plan .kennung { font-weight: 600; }
+.plan .wert { fill: var(--leise); }
+.plan .messzahl { font-weight: 600; font-variant-numeric: tabular-nums; }
+.plan .formel { font-style: italic; }
+.plan .index { font-size: calc(11px * var(--lupe, 1)); font-style: normal; }
+.plan .groesse-A { fill: var(--rot); }
+.plan .groesse-V, .plan .spannung { fill: var(--blau); }
+.draht { stroke: var(--draht); stroke-width: 2; stroke-linecap: round; }
+.untergrund { stroke: transparent; stroke-width: 9; stroke-linecap: round; }
+.draht, .untergrund, .platzlinie, .plus { pointer-events: none; }
+.treffer { stroke: transparent; stroke-width: 20; }
+.treffer.breit { stroke-width: 34; }
+.treffer-flaeche, .treffer-punkt { fill: transparent; }
+.knoten { fill: var(--draht); }
+.offenes-ende { fill: var(--plan); stroke: var(--orange); stroke-width: 2; }
+.messleitung { stroke: var(--messleitung); stroke-width: 1.6; fill: none; }
+.messspitze { fill: var(--messleitung); }
+.strompfeil .schaft { stroke: var(--rot); fill: none; }
+.strompfeil .spitze { fill: var(--rot); }
+.spannungspfeil .schaft { stroke: var(--blau); fill: none; }
+.spannungspfeil .spitze { fill: var(--blau); }
+.ebene, .ladungen { pointer-events: none; }
+.ladungen path { fill: none; stroke: var(--rot); stroke-width: 7; stroke-linecap: round; }
+.leitet .dreieck { fill: var(--rot); }
+/* Tastköpfe des Oszilloskops */
+.typ-oszi.kanal1 { --farbe: var(--kanal1); }
+.typ-oszi.kanal2 { --farbe: var(--kanal2); }
+.tastleitung { stroke: var(--farbe); stroke-width: 1.8; }
+.fahne, .tastpunkt { stroke: var(--farbe); stroke-width: 2; }
+.spitze .fahne, .spitze .tastpunkt { fill: var(--farbe); }
+.masse .fahne, .masse .tastpunkt { fill: var(--plan); }
+.massezeichen { stroke: var(--farbe); stroke-width: 2; fill: none; }
+.plan .kanalname { font-weight: 700; fill: var(--kanal-text); stroke: none; }
+.mini .kanal1 { stroke: var(--kanal1); }
+.typ-oszi.gewaehlt .fahne, .typ-oszi.hervor .fahne, .typ-oszi:focus-visible .fahne { stroke: var(--draht); stroke-width: 3; }
+.hof { fill: transparent; stroke: transparent; stroke-width: 2; }
+.bauteil, .leitung.klickbar, .platz, .messpunkt { cursor: pointer; outline: none; }
+.bauteil:hover .hof, .bauteil:focus-visible .hof { stroke: var(--leise); }
+.bauteil.gewaehlt .hof { stroke: var(--akzent); }
+.bauteil.hervor .hof { stroke: var(--akzent); fill: var(--akzent-zart); }
+.leitung.klickbar:hover .untergrund { stroke: var(--leise); stroke-opacity: 0.45; }
+.leitung.gewaehlt .untergrund, .leitung.hervor .untergrund { stroke: var(--akzent); stroke-opacity: 0.6; }
+.platzlinie { stroke: var(--leise); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.platzfeld { fill: var(--plan); stroke: var(--akzent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.plus { stroke: var(--akzent); stroke-width: 2; }
+.platz.klein .platzlinie { stroke-width: 1; opacity: 0.45; }
+.platz.klein .plus { stroke: var(--leise); stroke-width: 1.5; opacity: 0.75; }
+.platz.schraeg { display: none; } /* siehe zeigeSchraege() in schaltplan.js */
+.mit-schraegen .platz.schraeg { display: inline; }
+.platz:hover .platzlinie, .platz:focus-visible .platzlinie { stroke: var(--akzent); opacity: 1; stroke-width: 2; }
+.platz.klein.offen .plus, .platz:hover .plus { stroke: var(--akzent); opacity: 1; }
+.rasterpunkt { fill: var(--leise); opacity: 0.6; }
+/* Kreuzung zweier Leitungen, durch Antippen verbunden oder getrennt */
+.kreuzung { fill: transparent; stroke: transparent; stroke-width: 2; cursor: pointer; outline: none; }
+.kreuzung:hover, .kreuzung:focus-visible { stroke: var(--akzent); fill: var(--akzent-zart); }
+/* Verschieben: Vorschau am Ziel, das Bauteil am alten Platz ist blass */
+.beweglich { cursor: grab; }
+.beweglich.typ-schalter { cursor: pointer; }
+.plan.zieht, .plan.zieht .bauteil { cursor: grabbing; }
+.zug { pointer-events: none; }
+.ohne-ziel { opacity: 0.4; }
+.blass { opacity: 0.25; }
+.zielplatz { stroke: var(--akzent); stroke-opacity: 0.3; stroke-width: 34; }
+.zielpunkt { fill: none; stroke: var(--akzent); stroke-width: 2; }
+.messpunkt .punkt { fill: var(--plan); stroke: var(--akzent); stroke-width: 2.2; }
+.messpunkt:hover .punkt, .messpunkt:focus-visible .punkt, .messpunkt.gesetzt .punkt { fill: var(--akzent); }
+/* Rasterpunkte, an denen der gewählte Transistor Platz hat */
+.stelle { cursor: pointer; outline: none; }
+.stelle .ring { fill: transparent; stroke: var(--akzent); stroke-width: 2; }
+.stelle:hover .ring, .stelle:focus-visible .ring { fill: var(--akzent); }
+
+/* Meldungen und Werte */
+/* Die Meldungen liegen im freien Rand unter der Schaltung. So springt beim Verstellen nichts. */
+.meldungen { position: absolute; left: 8px; right: 8px; bottom: 8px; font-size: 15px; line-height: 1.4; pointer-events: none; }
+.meldungen p { padding: 4px 10px; border-radius: var(--ecke); margin-top: 4px; }
+.meldungen .ansage { background: var(--ansage); color: var(--ansage-text); }
+.meldungen .abbrechen { font-size: 13px; padding: 1px 8px; margin-left: 6px; pointer-events: auto; color: var(--text); }
+.meldungen .hinweis { background: var(--hinweis); color: var(--hinweis-text); }
+.meldungen .fehler { background: var(--fehler); color: var(--fehler-text); }
+.werte { min-height: 90px; padding-top: 8px; }
+.wertzeile { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.wertzeile .name { min-width: 48px; font-weight: 600; padding: 4px 8px; }
+.wertzeile input { flex: 1; min-width: 60px; accent-color: var(--akzent); }
+.wertzeile select { min-width: 150px; }
+.wertzeile .stufe { width: 38px; padding: 4px 0; font-size: 18px; line-height: 1.2; }
+.wertzeile output { min-width: 84px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wertzeile .fest { flex: 1; color: var(--leise); font-size: 15px; }
+.auswahl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 15px; padding-top: 2px; }
+.auswahl p { flex: 1 1 260px; color: var(--leise); }
+.auswahl b { color: var(--text); }
+.werte .leer { color: var(--leise); font-size: 15px; }
+.knopfzeile { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Aufträge */
+.schritte { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.schritte button { min-width: 36px; padding: 4px 0; font-size: 15px; }
+.schritte .fertig { color: var(--gruen); border-color: var(--gruen); }
+.schritte .jetzt { border-color: var(--akzent); background: var(--akzent-zart); color: var(--akzent-schrift); font-weight: 600; }
+.auftrag h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; line-height: 1.3; }
+.erklaerung p + p, .erklaerung ul { margin-top: 8px; }
+.erklaerung ul { padding-left: 22px; margin-bottom: 0; }
+/* Auszug aus einem Datenblatt im Text eines Auftrags: <table class="daten"> */
+.daten { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 15px; }
+.daten th { text-align: left; font-weight: 600; color: var(--leise); }
+.daten th, .daten td { border-bottom: 1px solid var(--rand); padding: 4px 8px 4px 0; vertical-align: top; }
+.zeige { background: none; border: 0; border-bottom: 2px dotted var(--akzent); border-radius: 0; padding: 0; color: inherit; font-weight: 600; }
+.fz i { font-family: Cambria, Georgia, serif; font-size: 1.06em; }
+.fz sub { font-size: 0.72em; line-height: 0; }
+.pruefung { display: flex; gap: 10px; margin-top: 16px; }
+.marke { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--leise); color: var(--leise); display: grid; place-items: center; font-size: 14px; font-weight: 600; }
+.fertig > .marke { border-color: var(--gruen); background: var(--gruen); color: var(--gruen-text); }
+.koerper { flex: 1; min-width: 0; }
+.frage { font-weight: 500; }
+.art-stimmt .frage { margin-bottom: 8px; }
+.eingabe { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.eingabe input, .pruefung textarea { background: var(--plan); border: 1px solid var(--rand); border-radius: var(--ecke); padding: 6px 10px; }
+.eingabe input[readonly] { border-color: var(--gruen); }
+.pruefung textarea { width: 100%; margin-top: 8px; resize: vertical; }
+.wahl { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.wahl button { text-align: left; }
+.wahl.bilder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wahl.bilder button { display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--plan); }
+.kurvenbild { display: block; width: 100%; }
+.wahl .richtig, .aussage.richtig button[aria-pressed=true] { border-color: var(--gruen); background: var(--gruen-zart); }
+.wahl .falsch { border-color: var(--rot); background: var(--rot-zart); }
+.mehrfach { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.mehrfach button { min-width: 52px; font-weight: 600; }
+.mehrfach button[aria-pressed=true] { border-color: var(--akzent); background: var(--akzent-zart); }
+.fertig .mehrfach button[aria-pressed=true] { border-color: var(--gruen); background: var(--gruen-zart); }
+.pfeile { border-collapse: collapse; width: 100%; margin: 8px 0; }
+.pfeile td { border-top: 1px solid var(--rand); padding: 5px 4px; }
+.pfeile td:last-child { text-align: right; white-space: nowrap; }
+.pfeile [data-wert] { width: 40px; padding: 3px 0; margin-left: 4px; font-size: 17px; }
+.pfeile button[aria-pressed=true] { border-color: var(--akzent); background: var(--akzent-zart); }
+.pfeile .richtig button[aria-pressed=true] { border-color: var(--gruen); background: var(--gruen-zart); }
+.pfeile .falsch button[aria-pressed=true] { border-color: var(--rot); background: var(--rot-zart); }
+.aussage { border-top: 1px solid var(--rand); padding: 9px 0; }
+.aussage button[aria-pressed=true] { border-color: var(--akzent); background: var(--akzent-zart); }
+.aussage > div { display: flex; gap: 8px; margin-top: 6px; }
+.aussage .rueck { font-size: 15px; margin-top: 6px; color: var(--leise); }
+.rueckmeldung:empty { display: none; }
+.rueckmeldung { margin-top: 8px; font-size: 15px; }
+.rueckmeldung.gut { color: var(--gruen); }
+.rueckmeldung.nicht { color: var(--nicht); }
+.beispiel, .merke, .abschluss { margin-top: 14px; padding: 10px 12px; border-radius: var(--ecke); background: var(--flaeche2); border-left: 4px solid var(--blau); }
+.merke { border-left-color: var(--gruen); }
+.abschluss { border-left-color: var(--akzent); }
+.tipps { margin-top: 16px; font-size: 15px; }
+.tipps p { margin-bottom: 6px; }
+.info { margin-top: 12px; border-top: 1px solid var(--rand); padding-top: 8px; font-size: 15px; }
+.info summary { cursor: pointer; color: var(--blau); }
+.info div { margin-top: 6px; }
+.auftrag > p + .knopfzeile, .dialog-inhalt > p + .knopfzeile { margin-top: 14px; }
+.unten { justify-content: space-between; margin-top: 18px; }
+.haupt { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); font-weight: 600; }
+
+/* Dialoge */
+.dialog-hinten { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, 0.7); display: grid; place-items: center; padding: 16px; z-index: 100; }
+.dialog { position: relative; background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--ecke-gross); padding: 24px 28px; width: min(600px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; outline: none; }
+.dialog.breit { width: min(1120px, 100%); }
+.dialog h2 { font-size: 20px; margin-bottom: 12px; }
+.dialog h3 { font-size: 16px; margin: 16px 0 6px; color: var(--akzent-schrift); }
+.dialog.text p { font-size: 14px; color: var(--leise); margin-bottom: 12px; line-height: 1.6; }
+.dialog.text strong { color: var(--text); }
+.schliessen { position: absolute; top: 10px; right: 12px; background: none; border: 0; font-size: 20px; color: var(--leise); }
+.profi-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; font-size: 15px; }
+.profi-spalten section { min-width: 0; }
+.profi-spalten table { border-collapse: collapse; width: 100%; margin-top: 6px; }
+.profi-spalten th { text-align: left; font-weight: 600; color: var(--leise); }
+.profi-spalten th, .profi-spalten td { border-bottom: 1px solid var(--rand); padding: 4px 10px 4px 0; vertical-align: top; }
+.profi-spalten td.wert { white-space: nowrap; }
+.profi-spalten textarea { width: 100%; background: var(--plan); border: 1px solid var(--rand); border-radius: var(--ecke); padding: 8px; font: 13px/1.45 ui-monospace, Consolas, monospace; white-space: pre; overflow: auto; }
+.profi-spalten .knopfzeile { margin-top: 8px; }
+.klein { font-size: 13px; color: var(--leise); margin-top: 8px; }
+.ladefehler { color: var(--nicht); font-size: 14px; }
+
+/* Hochformat und schmale Fenster: alles untereinander */
+@media (max-width: 940px) {
+  .karten.themen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arbeit, .arbeit.bild-gross { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "schaltung" "messung" "auftrag"; height: auto; min-height: 0; }
+  .arbeit.mit-bild { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "schaltung" "bild" "messung" "auftrag"; height: auto; min-height: 0; }
+  .bild-gross .bild { grid-area: bild; }
+  .auftrag { overflow: visible; }
+  .planfeld { flex: none; min-height: 0; }
+  .plan { height: auto; max-height: 60vh; }
+  .bild svg { max-height: 32vh; }
+  .bild-gross .bild svg { flex: none; max-height: none; }
+  .profi-spalten { grid-template-columns: 1fr; }
+  .kopf { flex-wrap: wrap; gap: 8px; }
+  .arbeit.frei, .arbeit.frei.mit-bild, .arbeit.frei.bild-gross { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "werkzeuge" "schaltung" "seite"; }
+  .seitenleiste { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; overflow: visible; }
+  .seitenleiste .bild { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .karten.themen { grid-template-columns: minmax(0, 1fr); }
+  .karte.breit { display: flex; }
+}
+
+/* Finger statt Maus: größere Flächen, abgedockte Fenster gibt es auf Tablets nicht */
+@media (pointer: coarse) {
+  .treffer { stroke-width: 28; }
+  .wertzeile .stufe { width: 48px; padding: 7px 0; }
+  .wertzeile input { height: 36px; }
+  .leiste label { padding: 4px 0; }
+  .leiste .verlauf { padding: 7px 11px; }
+  .leiste input { width: 20px; height: 20px; }
+  .schritte button { min-width: 40px; padding: 6px 0; }
+}
+@media (hover: none) and (pointer: coarse) { .abdocken { display: none; } }
+@media print { .kopf, .fuss, .bauteilleiste, .werte { display: none; } }

@@ -1,0 +1,77 @@
+/* Design nach der Schul-Homepage: weißer Grund, dunkles Grau, eckige Flächen, Großbuchstaben mit Balken,
+   Farben und Logo der Schule. Eingeschaltet über data-design="schule" am <html>-Element, siehe js/laden.js.
+   Die Schrift der Homepage (PT Sans) wird nur benutzt, wenn sie auf dem Gerät installiert ist. */
+:root[data-design=schule] {
+  --grau: #454545; --indigo: #29235c; --marine: #0a66b2; --himmel: #36a9e1; --tanne: #006633; --wiese: #3aaa35; --linde: #95c11f; --mais: #f9b233; --sonne: #fdea14;
+  --bg: #ffffff; --flaeche: #ffffff; --flaeche2: #f0f0f0; --rand: #c4c4c4;
+  --text: #333333; --leise: #636363;
+  --akzent: #f08a00; --akzent-schrift: #9a5200; --akzent-zart: rgba(240, 138, 0, 0.16); --akzent-text: #241500;
+  --gruen: #1d7a32; --gruen-zart: rgba(58, 170, 53, 0.18); --gruen-text: #ffffff;
+  --rot: #d0021b; --rot-zart: rgba(208, 2, 27, 0.12); --blau: #0a5fb0; --orange: #d96b00; --nicht: #a63c00;
+  --plan: #ffffff; --draht: #333333; --messleitung: #0f8a78; --kanal1: #a87900; --kanal2: #0084a6; --kanal-text: #ffffff;
+  --licht: #ffd21f; --aufhell: #4d3d00; --led-rot: #e5252a; --led-gelb: #e0a000; --led-gruen: #1fa34a; --led-blau: #2f7fe0; --led-weiss: #8fa9c4;
+  --ansage: #fff0d2; --ansage-text: #5e3a00; --hinweis: #e2effa; --hinweis-text: #12406b; --fehler: #fde3e3; --fehler-text: #8a0f1b;
+  --ecke: 0px; --ecke-gross: 0px; --kopfhoehe: 62px; --schrift: 'PT Sans', system-ui, sans-serif;
+}
+
+/* Kopf mit Farbstreifen aus dem Logo */
+[data-design=schule] .kopf { border-bottom: 5px solid; border-image: linear-gradient(90deg, var(--indigo) 0 12.5%, var(--marine) 0 25%, var(--himmel) 0 37.5%, var(--tanne) 0 50%, var(--wiese) 0 62.5%, var(--linde) 0 75%, var(--mais) 0 87.5%, var(--sonne) 0) 1; padding-top: 10px; padding-bottom: 9px; }
+[data-design=schule] .kopf h1 { text-transform: uppercase; font-weight: 700; letter-spacing: 0.02em; color: var(--grau); }
+[data-design=schule] .kopf button, [data-design=schule] .kopf .zurueck { background: var(--flaeche); color: var(--text); border-color: var(--rand); }
+[data-design=schule] .kopf .niveauknopf { background: var(--grau); border-color: var(--grau); color: #ffffff; }
+/* Auf den Modulseiten ragt das Logo in den Rand, damit der Kopf niedrig bleibt. Es bekommt nur den Platz, den die
+   Knöpfe übrig lassen: Reicht er nicht, rutscht es in die zweite Zeile von .logoplatz, und die ist nicht zu sehen. */
+[data-design=schule] .logoplatz { --hoehe: 50px; flex: 1000 0 0px; max-width: 110px; height: var(--hoehe); margin: -6px 0; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: flex-end; }
+[data-design=schule] .logoplatz::before { content: ''; flex: 0 0 1px; height: var(--hoehe); }
+[data-design=schule] .logo { flex: none; height: var(--hoehe); }
+/* Auf der Startseite ist genug Platz. Ohne nowrap rutscht das Logo in Firefox trotzdem in die zweite Zeile. */
+[data-design=schule] .startkopf .logoplatz { --hoehe: 96px; flex: none; flex-wrap: nowrap; max-width: none; margin: 0; }
+
+/* Überschriften mit Balken */
+[data-design=schule] .start h2, [data-design=schule] .auftrag h2, [data-design=schule] .dialog h2 { text-transform: uppercase; font-weight: 700; color: var(--grau); }
+[data-design=schule] .start h2::after, [data-design=schule] .auftrag h2::after, [data-design=schule] .dialog h2::after { content: ''; display: block; width: 46px; height: 5px; margin-top: 7px; background: currentColor; }
+[data-design=schule] .auftrag h2 { margin-bottom: 12px; font-size: 19px; }
+[data-design=schule] .leiste h2, [data-design=schule] .messung h2 { text-transform: uppercase; font-size: 14px; color: var(--grau); }
+
+/* Kacheln auf der Startseite: farbiges Bild, darunter eine graue Fläche mit weißer Schrift */
+[data-design=schule] .karte { padding: 0; gap: 0; border: 0; background: var(--grau); color: #ffffff; }
+[data-design=schule] .karte b { color: #ffffff; padding: 14px 16px 0; text-transform: uppercase; font-size: 18px; font-weight: 700; }
+[data-design=schule] .karte span { padding: 4px 16px 16px; }
+[data-design=schule] .karte svg { height: 150px; margin: 0; padding: 20px 10px; background: var(--kachel); }
+[data-design=schule] .karte .zeichen { stroke: #ffffff; fill: var(--kachel); stroke-width: 2.4; }
+[data-design=schule] .karte .zeichen.linie { fill: none; }
+[data-design=schule] .karte .knoten { fill: #ffffff; }
+[data-design=schule] button.karte { border-top: 12px solid var(--kachel); }
+[data-design=schule] .karte:hover { background: #2f2f2f; }
+[data-design=schule] .karte:nth-child(4n+1) { --kachel: #1f6fc0; }
+[data-design=schule] .karte:nth-child(4n+2) { --kachel: #2f8f3a; }
+[data-design=schule] .karte:nth-child(4n+3) { --kachel: #d97b00; }
+[data-design=schule] .karte:nth-child(4n+4) { --kachel: #5d50a8; }
+[data-design=schule] .karte.breit { --kachel: var(--indigo); column-gap: 8px; }
+[data-design=schule] .karte.breit svg { height: 140px; }
+[data-design=schule] .karte.breit b { padding-top: 0; }
+[data-design=schule] .karte.breit span { padding-bottom: 0; }
+/* Tablet quer: niedrigere Kacheln, damit alle Themen auf den Bildschirm passen */
+@media (min-width: 941px) and (max-height: 880px) {
+  [data-design=schule] .start { padding-top: 22px; padding-bottom: 22px; }
+  [data-design=schule] .karte svg { height: 116px; padding: 13px 10px; }
+  [data-design=schule] .karte.breit svg { height: 104px; }
+  [data-design=schule] .startkopf .logoplatz { --hoehe: 72px; }
+}
+
+/* Arbeitsplatz */
+[data-design=schule] .arbeit { gap: 12px 14px; }
+[data-design=schule] .wertzeile input, [data-design=schule] .leiste input { accent-color: var(--grau); }
+[data-design=schule] .schaltung, [data-design=schule] .messung, [data-design=schule] .bild, [data-design=schule] .frei > .bauteilleiste, [data-design=schule] .frei .werte { background: #f4f4f4; border-color: #dadada; }
+[data-design=schule] .frei .werte h2 { text-transform: uppercase; font-size: 15px; font-weight: 700; color: var(--grau); }
+[data-design=schule] .auftrag { border: 1px solid #dadada; border-top: 8px solid var(--grau); }
+[data-design=schule] .leiste button, [data-design=schule] .bauteilleiste button, [data-design=schule] .wertzeile button, [data-design=schule] .knopfzeile button { background: #ffffff; }
+[data-design=schule] .bauteilleiste button[aria-pressed=true], [data-design=schule] .zeitlupe[aria-pressed=true] { background: #ffe9cc; }
+[data-design=schule] .schritte .jetzt { background: var(--grau); border-color: var(--grau); color: #ffffff; }
+[data-design=schule] .haupt, [data-design=schule] .knopfzeile .haupt { background: var(--grau); border-color: var(--grau); color: #ffffff; text-transform: uppercase; }
+[data-design=schule] .haupt:hover { background: #2f2f2f; }
+[data-design=schule] .beispiel, [data-design=schule] .merke, [data-design=schule] .abschluss { border-left-width: 6px; }
+
+/* Fuß */
+[data-design=schule] .fuss { background: #6a6a6a; color: #ffffff; border: 0; padding: 12px 20px; }
+[data-design=schule] .fuss button { text-transform: uppercase; }
